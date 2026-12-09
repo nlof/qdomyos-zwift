@@ -92,11 +92,8 @@ jobs:
       - name: Build QZ for Android
         run: |
           lrelease src/qdomyos-zwift.pri
-          qmake -spec android-clang 'ANDROID_ABIS=armeabi-v7a arm64-v8a x86 x86_64' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG+=debug'
+          qmake -spec android-clang 'ANDROID_ABIS=arm64-v8a' 'ANDROID_NDK_ROOT=/usr/local/lib/android/sdk/ndk/21.1.6352462' 'CONFIG+=release' 'CONFIG-=debug'
           make qmake_all
-          for abi in armeabi-v7a arm64-v8a x86 x86_64; do
-            make -j2 -C src -f Makefile.qdomyos-zwift "$abi-all"
-          done
           make -j2
           make INSTALL_ROOT=${{ github.workspace }}/output/android/ install
 
@@ -115,12 +112,19 @@ jobs:
             curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle-9.3.1-bin.zip
             unzip -q /tmp/gradle-9.3.1-bin.zip -d ${{ github.workspace }}
           fi
-          "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleDebug
-          mv "$GITHUB_WORKSPACE/output/android/build/outputs/apk/debug/android-debug.apk" android-debug-personal.apk
+          sed -i '/^[[:space:]]*defaultConfig {/a\        ndk { abiFilters "arm64-v8a" }' "$GITHUB_WORKSPACE/output/android/build.gradle"
+          "$GRADLE_DIST_DIR/bin/gradle" -g "$GRADLE_USER_HOME" --no-daemon -p ${{ github.workspace }}/output/android assembleRelease
+          APK_DIR="$GITHUB_WORKSPACE/output/android/build/outputs/apk/release"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/personal-test.jks" -storepass android -keypass android -alias personal-test -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=Personal QZ Test"
+          "$BUILD_TOOLS/zipalign" -P 16 -f 4 "$APK_DIR/android-release-unsigned.apk" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks "$RUNNER_TEMP/personal-test.jks" --ks-pass pass:android --key-pass pass:android --out android-arm64-personal.apk "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS/apksigner" verify --verbose android-arm64-personal.apk
+          ls -lh android-arm64-personal.apk
 
       - name: Archive APK
         uses: actions/upload-artifact@v4
         with:
-          name: personal-android-debug
-          path: src/android-debug-personal.apk
+          name: personal-android-arm64
+          path: src/android-arm64-personal.apk
           if-no-files-found: error
