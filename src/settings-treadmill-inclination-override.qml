@@ -65,6 +65,33 @@ ScrollView {
         RowLayout {
             spacing: 10
             Label {
+                text: qsTr("FitShow manual physical incline (%)")
+                wrapMode: window.labelWrap
+                Layout.fillWidth: true
+            }
+            SettingsNumberField {
+                id: manualFitshowIncline
+                savedText: settings.fitshow_manual_recorded_incline
+                signed: false
+                horizontalAlignment: Text.AlignRight
+                inputMethodHints: Qt.ImhFormattedNumbersOnly
+                onAccepted: if (value >= 0 && value <= 15) settings.fitshow_manual_recorded_incline = value
+            }
+            UiButton {
+                text: qsTr("OK")
+                enabled: manualFitshowIncline.valid && manualFitshowIncline.dirty && manualFitshowIncline.value >= 0 && manualFitshowIncline.value <= 15
+                onClicked: settings.fitshow_manual_recorded_incline = manualFitshowIncline.value
+            }
+        }
+        Label {
+            text: qsTr("For FitShow treadmills reporting no motorized incline. Enter the physical grade (0 disables). Recording only; does not request motor movement.")
+            wrapMode: Text.WordWrap
+            Layout.fillWidth: true
+        }
+
+        RowLayout {
+            spacing: 10
+            Label {
                 text: qsTr("Inclination Override Gain:")
                 wrapMode: window.labelWrap
                 Layout.fillWidth: true

@@ -604,9 +604,13 @@ void fitshowtreadmill::characteristicChanged(const QLowEnergyCharacteristic &cha
                     incline /= 2;
 
                 rawInclination = incline;
-                Inclination = treadmillInclinationOverride(incline);
+                const double manualGrade = settings.value(QStringLiteral("fitshow_manual_recorded_incline"), 0.0).toDouble();
+                // Only apply to machines that explicitly report no motorized incline.
+                // Keep rawInclination and lastInclination unchanged for motor commands.
+                Inclination = (MAX_INCLINE == 0 && manualGrade > 0.0 && manualGrade <= 15.0)
+                                  ? manualGrade : treadmillInclinationOverride(incline);
                 if (Inclination.value() != incline) {
-                    emit inclinationChanged(0, incline);
+                    emit inclinationChanged(0, Inclination.value());
                 }
                 emit debug(QStringLiteral("Current incline: ") + QString::number(Inclination.value()));
 

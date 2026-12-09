@@ -2198,6 +2198,7 @@ import AndroidStatusBar 1.0
 
             // from version 2.12.58
             property bool fitshow_treadmill_miles: false
+            property double fitshow_manual_recorded_incline: 0.0
             property bool proform_hybrid_trainer_PFEL03815: false
             property int schwinn_resistance_smooth: 0
 

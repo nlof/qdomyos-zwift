@@ -3,8 +3,8 @@ name: Personal Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [personal-android-build]
-    paths: ['.github/workflows/personal-android.yml']
+    branches: [manual-incline-test]
+    paths: ['.github/workflows/personal-android.yml', 'src/**']
 
 jobs:
   android-build:
@@ -132,6 +132,6 @@ jobs:
       - name: Archive APK
         uses: actions/upload-artifact@v4
         with:
-          name: personal-android-arm64
+          name: personal-android-manual-incline
           path: src/android-arm64-personal.apk
           if-no-files-found: error
